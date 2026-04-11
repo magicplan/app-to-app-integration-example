@@ -281,10 +281,6 @@ export type MagicplanPayloadRoom = {
   formatted_dimensions: string | null;
   statistics?: Record<string, number>;
   statistics_formatted?: Record<string, string>;
-  quantities?: {
-    ceiling_area?: number | null;
-    height?: number | null;
-  };
   media_ids?: string[];
   affected_areas?: Array<{
     uid: string;
@@ -307,9 +303,6 @@ export type MagicplanPayloadFloor = {
   image: string | null;
   statistics?: Record<string, number>;
   statistics_formatted?: Record<string, string>;
-  quantities?: {
-    ceiling_area?: number | null;
-  };
   media_ids?: string[];
   values?: MagicplanPayloadValueEntry[];
   line_items?: MagicplanPayloadLineItem[];
@@ -358,9 +351,6 @@ export type MagicplanPayload = {
         window_count?: number;
         statistics?: Record<string, number>;
         statistics_formatted?: Record<string, string>;
-        quantities?: {
-          ceiling_area?: number | null;
-        };
         floors: MagicplanPayloadFloor[];
       };
       attributes?: MagicplanPayloadAttribute[];

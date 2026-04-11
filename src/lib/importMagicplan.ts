@@ -75,6 +75,14 @@ function formatAreaFromSquareMeters(value: number, unit: MagicplanUnit): string 
   return `${formatNumber(value * 10.7639)} sq ft`;
 }
 
+function formatVolumeFromCubicMeters(value: number, unit: MagicplanUnit): string {
+  if (isMetricUnit(unit)) {
+    return `${formatNumber(value, 2)} m³`;
+  }
+
+  return `${formatNumber(value * 35.3147, 2)} ft³`;
+}
+
 function humanizeUnit(unit: MagicplanUnit): string {
   if (unit === 'metric') {
     return 'Metric';
@@ -200,76 +208,70 @@ function toFieldSummary(field: MagicplanPayloadFormField): ImportedFieldSummary 
 }
 
 function createMetric(
-  stats: Record<string, string> | undefined,
+  formattedStats: Record<string, string> | undefined,
+  rawStats: Record<string, number> | undefined,
   keys: string[],
   label: string,
+  formatter?: (value: number, unit: MagicplanUnit) => string,
+  unit?: MagicplanUnit,
 ): ImportedMetric | null {
-  if (!stats) {
-    return null;
+  for (const key of keys) {
+    const value = formattedStats?.[key];
+    if (value) {
+      return {
+        id: keys[0],
+        label,
+        value,
+      };
+    }
   }
 
-  const value = keys.map(key => stats[key]).find(Boolean);
-  if (!value) {
-    return null;
-  }
-
-  return {
-    id: keys[0],
-    label,
-    value,
-  };
-}
-
-function createQuantityMetric(
-  id: string,
-  label: string,
-  value: number | null | undefined,
-  unit: MagicplanUnit,
-): ImportedMetric | null {
-  if (value == null) {
-    return null;
-  }
-
-  if (id === 'ceiling_area') {
-    return {
-      id,
-      label,
-      value: formatAreaFromSquareMeters(value, unit),
-    };
-  }
-
-  if (id === 'height') {
-    return {
-      id,
-      label,
-      value: formatLengthFromMeters(value, unit),
-    };
+  if (formatter && unit != null) {
+    for (const key of keys) {
+      const value = rawStats?.[key];
+      if (value != null) {
+        return {
+          id: keys[0],
+          label,
+          value: formatter(value, unit),
+        };
+      }
+    }
   }
 
   return null;
 }
 
 function createStatsSummary(
-  stats: Record<string, string> | undefined,
-  quantities:
-    | {
-        ceiling_area?: number | null;
-        height?: number | null;
-      }
-    | undefined,
+  formattedStats: Record<string, string> | undefined,
+  rawStats: Record<string, number> | undefined,
   unit: MagicplanUnit,
 ): ImportedMetric[] {
   return [
-    createMetric(stats, ['area_without_walls', 'area_with_walls'], 'Floor area'),
-    createMetric(stats, ['perimeter', 'ground_perimeter'], 'Perimeter'),
     createMetric(
-      stats,
-      ['walls_surface_without_openings', 'walls_surface'],
-      'Wall surface',
+      formattedStats,
+      rawStats,
+      ['area_without_walls', 'area_with_walls'],
+      'Floor area',
+      formatAreaFromSquareMeters,
+      unit,
     ),
-    createMetric(stats, ['volume'], 'Volume'),
-    createQuantityMetric('ceiling_area', 'Ceiling area', quantities?.ceiling_area, unit),
-    createQuantityMetric('height', 'Height', quantities?.height, unit),
+    createMetric(
+      formattedStats,
+      rawStats,
+      ['walls_surface_without_openings', 'walls_surface'],
+      'Wall area',
+      formatAreaFromSquareMeters,
+      unit,
+    ),
+    createMetric(
+      formattedStats,
+      rawStats,
+      ['volume'],
+      'Volume',
+      formatVolumeFromCubicMeters,
+      unit,
+    ),
   ].filter((metric): metric is ImportedMetric => metric != null);
 }
 
@@ -543,12 +545,12 @@ function createRoomSummary(
     note: roomNote,
     wallCount: room.walls.length,
     objectCount: room.objects.length,
-    stats: createStatsSummary(room.statistics_formatted, room.quantities, unit),
+    stats: createStatsSummary(room.statistics_formatted, room.statistics, unit),
     attributes: createPayloadFields(room.values, unit, {
       includeDimensions: room.formatted_dimensions,
       roomName: room.name,
       excludeIds: [
-        ...(room.quantities?.height != null ? ['ceilingHeight'] : []),
+        ...(room.statistics?.height != null ? ['ceilingHeight'] : []),
         'notes',
       ],
     }),
@@ -603,7 +605,7 @@ export function createImportedPackage(
         roomSummaries.reduce((count, room) => count + room.objectCount, 0),
       stats: createStatsSummary(
         floor.statistics_formatted,
-        floor.quantities,
+        floor.statistics,
         measurementUnit,
       ),
       attributes: createPayloadFields(floor.values, measurementUnit, {
@@ -675,7 +677,7 @@ export function createImportedPackage(
     importedAt,
     planStats: createStatsSummary(
       payload.data.plan.plan_data.statistics_formatted,
-      payload.data.plan.plan_data.quantities,
+      payload.data.plan.plan_data.statistics,
       measurementUnit,
     ),
     openingsSummary: createOpeningSummary(

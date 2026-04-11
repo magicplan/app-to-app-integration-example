@@ -190,7 +190,6 @@ Every user-captured photo, 360 photo, and video in the package appears here. Cus
 | `window_count` | `number?` | Total windows (parsed from statistics) or `null` |
 | `statistics` | `object?` | Numeric measurements in base units (meters / sq meters / cubic meters) |
 | `statistics_formatted` | `object?` | Same measurements as pre-formatted display strings with units |
-| `quantities` | `object?` | Additional quantities (e.g. `ceiling_area`) |
 | `floors` | `Floor[]` | Array of floors |
 
 ### `statistics` and `statistics_formatted`
@@ -207,15 +206,10 @@ These objects appear at plan, floor, and room level. They share the same keys:
 | `volume` | Room volume |
 | `walls_surface` | Total wall surface |
 | `walls_surface_without_openings` | Wall surface minus doors/windows |
+| `ceiling_area` | Ceiling area |
+| `height` | Height (room-level only) |
 
 In `statistics`, values are numbers in metric base units. In `statistics_formatted`, values are display strings (e.g. `"25 m2"`, `"82 sq ft"`). Both are sparse — only populated keys are present.
-
-### `quantities`
-
-| Key | Type | Description |
-|-----|------|-------------|
-| `ceiling_area` | `number?` | Ceiling area in sq meters |
-| `height` | `number?` | Room height in meters (room-level only) |
 
 ### Floor
 
@@ -228,7 +222,6 @@ In `statistics`, values are numbers in metric base units. In `statistics_formatt
 | `values` | `Value[]` | Floor-level values (e.g. `ceilingHeight`, `notes`) |
 | `statistics` | `object?` | Floor-level statistics |
 | `statistics_formatted` | `object?` | Floor-level formatted statistics |
-| `quantities` | `object?` | Floor-level quantities |
 | `line_items` | `LineItem[]` | Scope of work line items for this floor |
 | `objects` | `Object[]` | Objects placed directly on the floor (not in a room) |
 | `rooms` | `Room[]` | Rooms on this floor |
@@ -245,7 +238,6 @@ In `statistics`, values are numbers in metric base units. In `statistics_formatt
 | `values` | `Value[]` | Room-level values (e.g. `roomType`, `ceilingHeight`, `notes`) |
 | `statistics` | `object?` | Room-level statistics |
 | `statistics_formatted` | `object?` | Room-level formatted statistics |
-| `quantities` | `object?` | Room-level quantities (includes `height`) |
 | `line_items` | `LineItem[]` | Scope of work line items for this room |
 | `affected_areas` | `AffectedArea[]` | Damage/markup areas within the room |
 | `walls` | `Wall[]` | Walls of the room |
