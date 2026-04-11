@@ -15,6 +15,7 @@ import {
   ImportedAffectedAreaSummary,
   ImportedFieldSummary,
   ImportedFloorSummary,
+  ImportedLineItemSummary,
   ImportedMediaSummary,
   ImportedMetric,
   ImportedObjectSummary,
@@ -246,6 +247,60 @@ function MediaStrip({
   );
 }
 
+function LineItemTable({
+  items,
+  title = 'Scope of Work',
+}: {
+  items: ImportedLineItemSummary[];
+  title?: string;
+}) {
+  if (items.length === 0) {
+    return null;
+  }
+
+  return (
+    <View style={styles.infoSection}>
+      <Text style={styles.infoSectionTitle}>{title}</Text>
+      <View style={styles.lineItemTable}>
+        <View style={styles.lineItemHeaderRow}>
+          <Text style={[styles.lineItemHeaderCell, styles.lineItemCodeCol]}>Code</Text>
+          <Text style={[styles.lineItemHeaderCell, styles.lineItemNameCol]}>Item</Text>
+          <Text style={[styles.lineItemHeaderCell, styles.lineItemQtyCol]}>Qty</Text>
+          <Text style={[styles.lineItemHeaderCell, styles.lineItemUnitCol]}>Unit</Text>
+        </View>
+        {items.map(item => (
+          <View key={item.id}>
+            <View style={styles.lineItemRow}>
+              <Text style={[styles.lineItemCode, styles.lineItemCodeCol]}>
+                {item.sku ?? '—'}
+              </Text>
+              <View style={styles.lineItemNameCol}>
+                <Text style={styles.lineItemName}>{item.name}</Text>
+                {item.description ? (
+                  <Text style={styles.lineItemDescription} numberOfLines={2}>
+                    {item.description}
+                  </Text>
+                ) : null}
+              </View>
+              <Text style={[styles.lineItemQty, styles.lineItemQtyCol]}>
+                {item.quantity}
+              </Text>
+              <Text style={[styles.lineItemUnit, styles.lineItemUnitCol]}>
+                {item.unitLabel ?? ''}
+              </Text>
+            </View>
+            {item.notes ? (
+              <View style={styles.lineItemNotesRow}>
+                <Text style={styles.lineItemNotes}>{item.notes}</Text>
+              </View>
+            ) : null}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 function ObjectList({
   title,
   objects,
@@ -377,6 +432,7 @@ function renderRoomCard(room: ImportedRoomSummary) {
         </View>
       ) : null}
       <MediaStrip items={room.media} title="Media" compact />
+      <LineItemTable items={room.lineItems} />
 
       {roomAttributeFields.length > 0 ? (
         <View style={styles.infoSection}>
@@ -415,6 +471,7 @@ function renderFloorCard(floor: ImportedFloorSummary) {
         </View>
       ) : null}
       <MediaStrip items={floor.media} title="Media" />
+      <LineItemTable items={floor.lineItems} />
 
       {floorAttributeFields.length > 0 ? (
         <View style={styles.infoSection}>
@@ -1185,6 +1242,90 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E0E7E2',
     padding: spacing.md,
+  },
+  lineItemTable: {
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: '#DEE6E1',
+    overflow: 'hidden',
+  },
+  lineItemHeaderRow: {
+    flexDirection: 'row',
+    backgroundColor: '#EEF3F0',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 8,
+    gap: spacing.xs,
+  },
+  lineItemHeaderCell: {
+    color: palette.moss,
+    fontFamily: fonts.bodyBold,
+    fontSize: 10,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+  },
+  lineItemRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 10,
+    gap: spacing.xs,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#E5ECE8',
+  },
+  lineItemNotesRow: {
+    paddingHorizontal: spacing.sm,
+    paddingBottom: 8,
+  },
+  lineItemNameCol: {
+    flex: 1,
+  },
+  lineItemCodeCol: {
+    width: 92,
+  },
+  lineItemQtyCol: {
+    width: 52,
+    textAlign: 'right',
+  },
+  lineItemUnitCol: {
+    width: 36,
+  },
+  lineItemName: {
+    color: palette.ink,
+    fontFamily: fonts.bodyBold,
+    fontSize: 14,
+    lineHeight: 18,
+  },
+  lineItemCode: {
+    color: '#000000',
+    fontFamily: fonts.mono,
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  lineItemDescription: {
+    color: palette.smoke,
+    fontFamily: fonts.body,
+    fontSize: 12,
+    lineHeight: 16,
+    marginTop: 2,
+  },
+  lineItemQty: {
+    color: palette.ink,
+    fontFamily: fonts.mono,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  lineItemUnit: {
+    color: palette.smoke,
+    fontFamily: fonts.body,
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  lineItemNotes: {
+    color: palette.smoke,
+    fontFamily: fonts.body,
+    fontSize: 12,
+    lineHeight: 16,
+    marginLeft: 92 + spacing.xs,
   },
   listStack: {
     gap: spacing.xs,

@@ -81,6 +81,16 @@ export type ImportedAffectedAreaSummary = {
   media: ImportedMediaSummary[];
 };
 
+export type ImportedLineItemSummary = {
+  id: string;
+  name: string;
+  sku: string | null;
+  description: string | null;
+  notes: string | null;
+  quantity: string;
+  unitLabel: string | null;
+};
+
 export type ImportedWallSummary = {
   id: string;
   name: string;
@@ -100,6 +110,7 @@ export type ImportedRoomSummary = {
   stats: ImportedMetric[];
   attributes: ImportedFieldSummary[];
   media: ImportedMediaSummary[];
+  lineItems: ImportedLineItemSummary[];
   walls: ImportedWallSummary[];
   affectedAreas: ImportedAffectedAreaSummary[];
   otherObjects: ImportedObjectSummary[];
@@ -115,6 +126,7 @@ export type ImportedFloorSummary = {
   stats: ImportedMetric[];
   attributes: ImportedFieldSummary[];
   media: ImportedMediaSummary[];
+  lineItems: ImportedLineItemSummary[];
   floorObjects: ImportedObjectSummary[];
   rooms: ImportedRoomSummary[];
 };
@@ -234,6 +246,18 @@ export type MagicplanPayloadValueEntry = {
   value: string;
 };
 
+export type MagicplanPayloadLineItem = {
+  id: string;
+  name: string;
+  sku: string | null;
+  description: string | null;
+  notes: string | null;
+  quantity: number | null;
+  unit_symbol: string | null;
+  unit_name: string | null;
+  sort: number;
+};
+
 export type MagicplanPayloadObject = {
   uid: string;
   name: string;
@@ -272,6 +296,7 @@ export type MagicplanPayloadRoom = {
     values?: MagicplanPayloadValueEntry[];
   }>;
   values?: MagicplanPayloadValueEntry[];
+  line_items?: MagicplanPayloadLineItem[];
   walls: MagicplanPayloadWall[];
   objects: MagicplanPayloadObject[];
 };
@@ -287,6 +312,7 @@ export type MagicplanPayloadFloor = {
   };
   media_ids?: string[];
   values?: MagicplanPayloadValueEntry[];
+  line_items?: MagicplanPayloadLineItem[];
   objects: MagicplanPayloadObject[];
   rooms: MagicplanPayloadRoom[];
 };

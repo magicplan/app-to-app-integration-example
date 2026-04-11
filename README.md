@@ -229,6 +229,7 @@ In `statistics`, values are numbers in metric base units. In `statistics_formatt
 | `statistics` | `object?` | Floor-level statistics |
 | `statistics_formatted` | `object?` | Floor-level formatted statistics |
 | `quantities` | `object?` | Floor-level quantities |
+| `line_items` | `LineItem[]` | Scope of work line items for this floor |
 | `objects` | `Object[]` | Objects placed directly on the floor (not in a room) |
 | `rooms` | `Room[]` | Rooms on this floor |
 
@@ -245,6 +246,7 @@ In `statistics`, values are numbers in metric base units. In `statistics_formatt
 | `statistics` | `object?` | Room-level statistics |
 | `statistics_formatted` | `object?` | Room-level formatted statistics |
 | `quantities` | `object?` | Room-level quantities (includes `height`) |
+| `line_items` | `LineItem[]` | Scope of work line items for this room |
 | `affected_areas` | `AffectedArea[]` | Damage/markup areas within the room |
 | `walls` | `Wall[]` | Walls of the room |
 | `objects` | `Object[]` | Objects in the room (doors, windows, equipment, etc.) |
@@ -268,6 +270,22 @@ In `statistics`, values are numbers in metric base units. In `statistics_formatt
 | `wall_uid` | `string?` | Reserved |
 | `media_ids` | `string[]?` | IDs into `media_files` |
 | `values` | `Value[]` | Object values (e.g. `width`, `height`, `depth`, `notes`) |
+
+### Line Item
+
+Line items come from the project's scope of work. They are keyed to the floor or room they belong to.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `string` | Line item identifier |
+| `name` | `string` | Item name |
+| `sku` | `string?` | Xactimate or vendor SKU code |
+| `description` | `string?` | Item description |
+| `notes` | `string?` | Additional notes |
+| `quantity` | `number?` | Calculated quantity |
+| `unit_symbol` | `string?` | Unit abbreviation (e.g. `SF`, `LF`) |
+| `unit_name` | `string?` | Full unit name (e.g. `Square Foot`) |
+| `sort` | `number` | Sort order within the scope |
 
 ### Affected Area
 

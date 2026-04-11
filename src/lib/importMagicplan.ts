@@ -6,6 +6,7 @@ import {
   ImportedFieldSummary,
   ImportedFloorSummary,
   ImportedFormGroup,
+  ImportedLineItemSummary,
   ImportedMediaSummary,
   ImportedMagicplanPackage,
   ImportedMetric,
@@ -14,6 +15,7 @@ import {
   ImportedWallSummary,
   MagicplanPayload,
   MagicplanPayloadFormField,
+  MagicplanPayloadLineItem,
   MagicplanPayloadMediaFile,
   MagicplanPayloadObject,
   MagicplanPayloadValueEntry,
@@ -458,6 +460,35 @@ function pluralizeCount(count: number, singular: string): string {
   return `${count} ${count === 1 ? singular : `${singular}s`}`;
 }
 
+function formatQuantity(quantity: number | null): string {
+  if (quantity == null) {
+    return '—';
+  }
+
+  return new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(quantity);
+}
+
+function createLineItemSummaries(
+  items: MagicplanPayloadLineItem[] | undefined,
+): ImportedLineItemSummary[] {
+  if (!items?.length) {
+    return [];
+  }
+
+  return items.map(item => ({
+    id: item.id,
+    name: item.name,
+    sku: item.sku,
+    description: item.description,
+    notes: item.notes?.trim() || null,
+    quantity: formatQuantity(item.quantity),
+    unitLabel: item.unit_symbol ?? item.unit_name,
+  }));
+}
+
 function createRoomSummary(
   room: MagicplanPayload['data']['plan']['plan_data']['floors'][number]['rooms'][number],
   floorValues: MagicplanPayloadValueEntry[] | undefined,
@@ -522,6 +553,7 @@ function createRoomSummary(
       ],
     }),
     media: resolveMediaForIds(room.media_ids, mediaById, mediaContext),
+    lineItems: createLineItemSummaries(room.line_items),
     walls: room.walls.map((wall, index) =>
       createWallSummary(wall, index, roomCeilingHeight, unit, mediaById, mediaContext),
     ),
@@ -578,6 +610,7 @@ export function createImportedPackage(
         excludeIds: ['notes'],
       }),
       media: resolveMediaForIds(floor.media_ids, mediaById, mediaContext),
+      lineItems: createLineItemSummaries(floor.line_items),
       floorObjects: floor.objects.map(object =>
         createObjectSummary(object, measurementUnit, mediaById, mediaContext),
       ),
