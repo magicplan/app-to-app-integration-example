@@ -2,6 +2,8 @@
 
 Minimal example app that shows an app-to-app customer app integration workflow with magicplan.
 
+https://github.com/user-attachments/assets/a0612ee8-04c0-4c0d-a9ab-23c0e6214188
+
 ## What it does
 
 - Opens magicplan to create or reopen a linked project
